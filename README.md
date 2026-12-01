@@ -71,6 +71,19 @@ The pipeline runs only on the `docker-agent` node and has four stages:
 3. Docker build
 4. Run the container and test it with curl, then clean up
 
+### Agent preflight and smoke test
+
+After adding `ubuntu` to the Docker group, reconnect the SSH session (or reconnect the Jenkins agent if it was already running) so the new group membership takes effect. Ensure `curl` is installed on the agent and run these checks as `ubuntu`, without `sudo`:
+
+```bash
+git --version
+java -version
+docker info
+curl --version
+```
+
+The pipeline builds `codealpha_web:jenkins`, starts a container named `jenkins-web` with host port `8090` mapped to container port `8080`, and checks that the response contains `Hello`. Keep port `8090` available on the agent. The test runs locally on the agent; public inbound access to that port is not required. The `post { always { ... } }` block attempts to remove the test container even if a stage fails.
+
 ## Result
 
 The build log shows `Running on docker-agent in /home/ubuntu/jenkins-agent/workspace/...`, the hostname of the agent EC2, and ends with `Finished: SUCCESS`.
